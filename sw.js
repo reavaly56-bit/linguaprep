@@ -1,4 +1,4 @@
-const CACHE_NAME = 'linguaprep-v3';
+const CACHE_NAME = 'linguaprep-v5';
 const ASSETS = [
   './',
   './index.html',

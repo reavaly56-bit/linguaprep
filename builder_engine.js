@@ -2179,15 +2179,168 @@
   ];
 
   // ============================================================================
+  // ECONOMIC TRANSLATION GRAMMAR & COLLOCATION GENERATORS (Unit III: L11–L12)
+  // ============================================================================
+  const ECON_TOPICS = [
+    {
+      id: 'econ-l11-prod',
+      minLesson: 0,
+      unit: 'l11',
+      est: 54,
+      label: 'L11 · Производительность, формула и предлоги',
+      title: 'L11 · Управление, формула ВВП/часы и пары (nominal/real, offshoring/outsourcing)',
+      explain: 'Урок 11: allocation OF resources, output PER worker, decoupling OF wages FROM productivity, divide GDP BY total labour hours, driver OF growth, translate INTO higher wages.',
+      gen() {
+        const mode = Math.random();
+        if (mode < 0.34) {
+          const items = [
+            { en: 'Higher labour productivity is a major driver of growth in advanced economies.', ru: 'Более высокая производительность труда — главная движущая сила роста в развитых экономиках.', d: ['for', 'in', 'by'], kw: ['labour productivity', 'driver of growth'] },
+            { en: 'A more efficient allocation of resources improves business performance.', ru: 'Более эффективное распределение ресурсов улучшает результаты деятельности компании.', d: ['for', 'to', 'from'], kw: ['allocation of resources', 'business performance'] },
+            { en: 'Output per worker tends to increase when companies invest in automation.', ru: 'Выпуск на одного работника обычно растёт, когда компании инвестируют в автоматизацию.', d: ['by', 'for', 'of'], kw: ['output per worker'] },
+            { en: 'Productivity is calculated by dividing GDP by total labour hours.', ru: 'Производительность рассчитывается путём деления ВВП на общее число рабочих часов.', d: ['on', 'to', 'with'], kw: ['productivity', 'labour hours'] },
+            { en: 'Productivity gains do not always translate into higher real wages.', ru: 'Прирост производительности не всегда выливается в более высокие реальные зарплаты.', d: ['to', 'for', 'from'], kw: ['productivity gains', 'real wages'] },
+            { en: 'The decoupling of wages from productivity raises concerns about inequality.', ru: 'Разрыв между оплатой труда и производительностью вызывает обеспокоенность по поводу неравенства.', d: ['of', 'to', 'against'], kw: ['decoupling of wages from productivity'] },
+            { en: 'Total factor productivity is a broader measure of efficiency than labour productivity.', ru: 'Совокупная производительность факторов производства — более широкий показатель эффективности, чем производительность труда.', d: ['then', 'for', 'by'], kw: ['total factor productivity', 'broader measure'] },
+            { en: 'Real wages fall when inflation exceeds nominal wage growth.', ru: 'Реальная заработная плата падает, когда инфляция превышает рост номинальной зарплаты.', d: ['nominal', 'pay', 'from'], kw: ['real wages', 'nominal pay'] },
+          ];
+          const it = pick(items);
+          return { ru: it.ru, answer: it.en, distractors: it.d, keywords: it.kw };
+        }
+        if (mode < 0.67) {
+          const subjects = [
+            { en: 'High unemployment', ru: 'Высокая безработица', verbEn: 'can weaken', verbRu: 'может ослабить', kw: ['bargaining power'] },
+            { en: 'Labour shortages', ru: 'Дефицит рабочей силы', verbEn: 'often strengthen', verbRu: 'часто усиливает', kw: ['bargaining power'] },
+            { en: 'Strong collective bargaining arrangements', ru: 'Сильные механизмы заключения коллективных договоров', verbEn: 'help strengthen', verbRu: 'помогают укрепить', kw: ['collective bargaining arrangements'] },
+          ];
+          const tails = [
+            { en: "workers' bargaining power in wage negotiations.", ru: 'переговорную силу работников на переговорах о зарплате.' },
+            { en: 'employees to secure a larger share of productivity gains.', ru: 'позиции сотрудников для получения большей доли прироста производительности.' },
+          ];
+          const s = pick(subjects);
+          const t = s.en.startsWith('Strong') ? tails[0] : pick(tails);
+          if (t === tails[1]) {
+            const en = s.en === 'High unemployment'
+              ? 'Strong collective bargaining arrangements help workers secure a larger share of productivity gains.'
+              : `${s.en} can encourage employers to offer larger pay gains to attract skilled workers.`;
+            const ru = s.en === 'High unemployment'
+              ? 'Сильные механизмы коллективных договоров помогают работникам получить большую долю прироста производительности.'
+              : 'Дефицит рабочей силы может побудить работодателей предложить большее повышение оплаты труда для привлечения квалифицированных кадров.';
+            return { ru, answer: en, distractors: ['for', 'from', 'by'], keywords: ['pay gains', 'productivity gains', 'collective bargaining arrangements'] };
+          }
+          return {
+            ru: `${s.ru} ${s.verbRu} ${t.ru}`,
+            answer: `${s.en} ${s.verbEn} ${t.en}`,
+            distractors: ['on', 'for', 'of'],
+            keywords: s.kw,
+          };
+        }
+        const traps = [
+          { en: 'Offshoring can reduce production costs but put downward pressure on domestic wages.', ru: 'Перенос производства за рубеж может снизить издержки, но оказать понижательное давление на внутренние зарплаты.', d: ['outsourcing', 'in', 'to'], kw: ['offshoring'] },
+          { en: 'Companies often use outsourcing to lower operating costs and focus on core activities.', ru: 'Компании часто используют аутсорсинг, чтобы снизить операционные издержки и сосредоточиться на основной деятельности.', d: ['offshoring', 'for', 'by'], kw: ['outsourcing'] },
+          { en: 'Increased busyness in the workplace does not necessarily indicate higher productivity.', ru: 'Повышенная видимая занятость («загруженность») на рабочем месте не обязательно означает рост производительности.', d: ['business', 'for', 'of'], kw: ['busyness'] },
+          { en: 'Companies may fall into a productivity trap when they reward activity rather than value creation.', ru: 'Компании могут попасть в ловушку производительности, когда поощряют активность, а не создание стоимости.', d: ['in', 'then', 'business'], kw: ['trap', 'value creation'] },
+          { en: 'The number of hours worked can be a misleading indicator of labour productivity.', ru: 'Количество отработанных часов может быть вводящим в заблуждение показателем производительности труда.', d: ['measurable', 'for', 'by'], kw: ['misleading', 'labour productivity'] },
+          { en: 'The mismeasurement of output in digital industries may distort official productivity statistics.', ru: 'Неточность измерений выпуска в цифровых отраслях может искажать официальную статистику производительности.', d: ['for', 'from', 'on'], kw: ['mismeasurement', 'outputs'] },
+        ];
+        const tr = pick(traps);
+        return { ru: tr.ru, answer: tr.en, distractors: tr.d, keywords: tr.kw };
+      },
+    },
+    {
+      id: 'econ-l12-contrast',
+      minLesson: 0,
+      unit: 'l12',
+      est: 48,
+      label: 'L12 · Контраст: rather than, not from… but, Yet',
+      title: 'L12 · Грамматические конструкции контраста в статье The Economist',
+      explain: 'Урок 12: A rather THAN B («а не»); not from X but from Y («не из X, а из Y»); Yet в начале предложения («Однако»); neither … nor … («ни … ни …»).',
+      gen() {
+        const items = [
+          { en: 'Most AI usage consists of discrete tasks rather than wholesale automation.', ru: 'В основном ИИ используется для отдельных задач, а не для массовой автоматизации.', d: ['discreet', 'then', 'from'], kw: ['discrete tasks', 'wholesale automation'] },
+          { en: 'Yet adoption alone says little about how AI influences labour productivity.', ru: 'Однако одно лишь внедрение мало что говорит о том, как ИИ влияет на производительность труда.', d: ['adaption', 'from', 'than'], kw: ['adoption', 'labour productivity'] },
+          { en: "Much of America's productivity revival came not from Silicon Valley but from retail.", ru: 'Значительная часть возобновления роста производительности в США пришлась не на Кремниевую долину, а на розничную торговлю.', d: ['Silicone', 'than', 'or'], kw: ['productivity revival', 'Silicon Valley'] },
+          { en: 'The calculation assumes that workers neither shirk nor produce lower-value output.', ru: 'Расчёт исходит из того, что работники не отлынивают и не создают продукт с меньшей ценностью.', d: ['either', 'or', 'than'], kw: ['lower-value output'] },
+          { en: 'Productivity should be assessed in terms of value creation rather than the number of tasks completed.', ru: 'Производительность следует оценивать с точки зрения создания стоимости, а не числа выполненных задач.', d: ['then', 'for', 'busyness'], kw: ['value creation'] },
+          { en: 'The share of total work hours involving generative AI remains small, having risen to just 5.7%.', ru: 'Доля рабочего времени с применением генеративного ИИ остаётся небольшой, выросши всего до 5,7%.', d: ['rising', 'from', 'than'], kw: ['generative AI'] },
+          { en: 'Real gains come not just when workers use a new tool, but when firms reorganise production around it.', ru: 'Реальные выгоды возникают не просто когда работники используют новый инструмент, а когда фирмы перестраивают производство вокруг него.', d: ['about', 'then', 'adapt'], kw: ['reorganise production'] },
+          { en: 'Artificial intelligence is advancing at startling speed, yet its macroeconomic impact remains invisible in the data.', ru: 'ИИ развивается беспрецедентно высокими темпами, однако его макроэкономический эффект не находит отражения в статистике.', d: ['on', 'from', 'measurable'], kw: ['at startling speed', 'invisible'] },
+        ];
+        const it = pick(items);
+        return { ru: it.ru, answer: it.en, distractors: it.d, keywords: it.kw };
+      },
+    },
+    {
+      id: 'econ-l12-seq',
+      minLesson: 0,
+      unit: 'l12',
+      est: 44,
+      label: 'L12 · only once, percentage points и ловушки',
+      title: 'L12 · Условие only once + Past Simple, п.п. (pp) и ложные друзья',
+      explain: 'Урок 12: only once + Past Simple («лишь после того, как»); percentage point (pp) = п.п.; to exploit technology = использовать в полную силу; to make the most of sth.',
+      gen() {
+        const items = [
+          { en: 'Productivity growth sped up only once firms adopted business models that exploited the technology to its full potential.', ru: 'Рост производительности ускорился лишь после того, как фирмы внедрили бизнес-модели, максимально использовавшие потенциал технологии.', d: ['adapted', 'for', 'then'], kw: ['adopt', 'exploit technology'] },
+          { en: 'Factory floor plans were redesigned decades later to make the most of electric power.', ru: 'Планировку цехов перестроили десятилетия спустя, чтобы максимально эффективно использовать электроэнергию.', d: ['best', 'for', 'from'], kw: ['make the most of'] },
+          { en: 'A back-of-the-envelope calculation gives a boost of about 0.25 to 0.5 percentage points.', ru: 'Приблизительный расчёт даёт прибавку примерно на 0,25–0,5 процентного пункта.', d: ['percents', 'for', 'by'], kw: ['back-of-the-envelope calculation', 'percentage point'] },
+          { en: 'The latest models can complete complex time-eating tasks with little human supervision.', ru: 'Новейшие модели способны выполнять сложные трудоёмкие задачи при минимальном контроле со стороны человека.', d: ['few', 'by', 'under'], kw: ['time-eating tasks', 'little human supervision'] },
+          { en: 'Using ChatGPT reduces completion times for writing tasks by nearly 40%.', ru: 'Использование ChatGPT сокращает время выполнения письменных задач почти на 40%.', d: ['on', 'at', 'verification'], kw: ['completion times'] },
+          { en: 'Nine out of ten senior managers see no measurable improvement in labour productivity.', ru: 'Девять из десяти руководителей высшего звена не видят улучшений производительности, поддающихся количественной оценке.', d: ['from', 'misleading', 'any'], kw: ['senior managers', 'measurable improvements'] },
+          { en: 'Generative AI is sometimes used to generate low-quality slop that requires editing or verification.', ru: 'Генеративный ИИ порой используется для создания низкокачественного контента, требующего редактирования или проверки.', d: ['for', 'adoption', 'discreet'], kw: ['slop', 'verification'] },
+          { en: 'A Bank of England study found that executives spend only about 1.5 hours a week using AI.', ru: 'Исследование Банка Англии показало, что руководители тратят на работу с ИИ всего около полутора часов в неделю.', d: ['on', 'to', 'at'], kw: ['Bank of England'] },
+        ];
+        const it = pick(items);
+        return { ru: it.ru, answer: it.en, distractors: it.d, keywords: it.kw };
+      },
+    },
+    {
+      id: 'econ-l12-ex34',
+      minLesson: 0,
+      unit: 'l12',
+      est: 64,
+      label: 'L12 · Активные клише (Ex. 3 и Ex. 4)',
+      title: 'L12 · Сборка экзаменационных сочетаний из Ex. 3 и Ex. 4',
+      explain: 'Точные глагольно-именные сочетания из Ex. 3 и Ex. 4 Урока 12 (обязательный активный словарь к финальной КР 17 декабря).',
+      gen() {
+        const starters = [
+          { en: 'Firms aim', ru: 'Фирмы стремятся' },
+          { en: 'Companies seek', ru: 'Компании стараются' },
+          { en: 'Businesses need', ru: 'Бизнесу необходимо' },
+          { en: 'Managers hope', ru: 'Руководители надеются' },
+        ];
+        const vps = [
+          { en: 'to adopt new technologies across different industries.', ru: 'внедрять новые технологии в различных отраслях экономики.', d: ['adapt', 'between', 'for'], kw: ['adopt technology'] },
+          { en: 'to boost output per worker through automation.', ru: 'повышать выпуск продукции на одного работника за счёт автоматизации.', d: ['by', 'for', 'lift'], kw: ['boost', 'output per worker'] },
+          { en: 'to reduce completion times for time-consuming tasks.', ru: 'сокращать время выполнения трудоёмких задач.', d: ['of', 'on', 'verification'], kw: ['completion times'] },
+          { en: 'to achieve substantial productivity improvements.', ru: 'достичь существенного повышения производительности труда.', d: ['make', 'measurable', 'for'], kw: ['productivity improvements'] },
+          { en: 'to redeploy surplus labour to other business activities.', ru: 'перераспределять высвободившуюся рабочую силу на другие направления деятельности.', d: ['for', 'in', 'retrench'], kw: ['redeploy'] },
+          { en: 'to reorganise production around new technologies.', ru: 'реорганизовывать производство на основе новых технологий.', d: ['about', 'over', 'adapt'], kw: ['reorganise production'] },
+          { en: 'to exploit technology to its full potential.', ru: 'использовать технологию в полной мере.', d: ['for', 'at', 'adapt'], kw: ['exploit technology'] },
+          { en: 'to transform logistics and inventory management.', ru: 'коренным образом преобразовать логистику и управление запасами.', d: ['into', 'for', 'supervision'], kw: ['transform', 'inventory management'] },
+          { en: 'to boost operational efficiency through the automation of discrete tasks.', ru: 'повышать операционную эффективность за счёт автоматизации отдельных задач.', d: ['discreet', 'wholesale', 'by'], kw: ['boost', 'discrete tasks'] },
+          { en: 'to make a back-of-the-envelope calculation of the economic impact.', ru: 'провести приблизительный расчёт экономического эффекта.', d: ['do', 'for', 'in'], kw: ['back-of-the-envelope calculation'] },
+        ];
+        const s = pick(starters);
+        const v = pick(vps);
+        return {
+          ru: `${s.ru} ${v.ru}`,
+          answer: `${s.en} ${v.en}`,
+          distractors: v.d,
+          keywords: v.kw,
+        };
+      },
+    },
+  ];
+
+  // ============================================================================
   // PUBLIC API FOR OFFLINE GENERATOR
   // ============================================================================
   function getTopics(subject, passedLesson) {
-    const all = subject === 'fr' ? FR_TOPICS : subject === 'en' ? EN_TOPICS : [];
+    const all = subject === 'fr' ? FR_TOPICS : subject === 'en' ? EN_TOPICS : subject === 'econ' ? ECON_TOPICS : [];
     return all.filter((t) => t.minLesson <= passedLesson);
   }
 
   function getAllTopics(subject) {
-    return subject === 'fr' ? FR_TOPICS : subject === 'en' ? EN_TOPICS : [];
+    return subject === 'fr' ? FR_TOPICS : subject === 'en' ? EN_TOPICS : subject === 'econ' ? ECON_TOPICS : [];
   }
 
   function estimateCount(subject, passedLesson) {
@@ -2418,6 +2571,10 @@
       return `Учебник: Accent français (МГИМО). Студент сейчас строго на уровне: ${passedLesson === 0 ? 'A1 (L1–13)' : 'A1 + A2 уроки 1–' + passedLesson}. ` +
         (forbidden.length ? `СТРОГО ЗАПРЕЩЕНО использовать непройденную грамматику: ${forbidden.join(', ')}! ` : '') +
         `Используй только лексику и грамматику пройденных уроков.`;
+    }
+    if (subject === 'econ') {
+      return `Предмет: Экономический перевод (МГИМО, EN↔RU). Актуальный юнит: Unit III (Уроки 11–12: производительность труда, формула ВВП/часы, ИИ и производительность труда). ` +
+        `Используй академический экономический стиль The Economist и активную лексику уроков 11–12.`;
     }
     const forbiddenEn = [];
     if (passedLesson < 2) forbiddenEn.push('Participle clauses');

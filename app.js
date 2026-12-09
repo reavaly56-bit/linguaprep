@@ -3,6 +3,7 @@
   'use strict';
 
   const STORAGE_KEY = 'linguaprep_state_v1';
+  const DATA_VER = 5; // v1.4.0: Econ Unit III (L11–L12) + Komkor Book U3–U4 & LoB U3–U4
   const SUBJECT_ORDER = ['fr', 'en', 'econ', 'komkor', 'hr'];
   const FR_ACCENTS = ['é', 'è', 'ê', 'ë', 'à', 'â', 'ç', 'ù', 'û', 'ô', 'î', 'ï', 'œ', "'"];
 
@@ -60,6 +61,8 @@
       dir: 'ru', // 'ru' (RU->Foreign, best for exams!), 'foreign' (Foreign->RU), 'mix'
       frGreenOnly: false,
       enAvOnly: false,
+      econAvOnly: false,
+      dataVer: DATA_VER,
       frPassedLesson: 5, // Passed up to A2 Lesson 5 (strict program barrier!)
       enPassedLesson: 3, // Passed up to Unit 3
       wakeLock: true,
@@ -89,7 +92,7 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return def;
       const parsed = JSON.parse(raw);
-      return {
+      const merged = {
         ...def,
         ...parsed,
         selectedUnits: { ...def.selectedUnits, ...(parsed.selectedUnits || {}) },
@@ -100,6 +103,27 @@
         streak: parsed.streak || def.streak,
         ai: { ...def.ai, ...(parsed.ai || {}) },
       };
+      // Seamless upgrade migrations while preserving all SRS progress!
+      // IMPORTANT: read prevVer from raw `parsed` (NOT `merged`, which inherits def.dataVer!)
+      const prevVer = Number(parsed.dataVer || 0);
+      if (prevVer < 4) {
+        const econSel = Array.isArray(merged.selectedUnits.econ) ? merged.selectedUnits.econ : [];
+        if (!econSel.includes('l11') && !econSel.includes('l12')) {
+          merged.selectedUnits.econ = ['l11', 'l12'];
+        }
+      }
+      if (prevVer < 5) {
+        const kkSel = Array.isArray(merged.selectedUnits.komkor) ? merged.selectedUnits.komkor : [];
+        const hasNewKk = ['u3b', 'u4q', 'lb3', 'lb4'].some((id) => kkSel.includes(id));
+        if (!hasNewKk) {
+          merged.selectedUnits.komkor = ['u3b', 'u4q', 'lb3', 'lb4'];
+        }
+      }
+      merged.dataVer = DATA_VER;
+      if (prevVer < DATA_VER) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(merged)); } catch {}
+      }
+      return merged;
     } catch {
       return def;
     }
@@ -254,6 +278,10 @@
       if (greens.length) arr = greens;
     }
     if (subjId === 'en' && state.enAvOnly) {
+      const avs = arr.filter((c) => c.av);
+      if (avs.length) arr = avs;
+    }
+    if (subjId === 'econ' && state.econAvOnly) {
       const avs = arr.filter((c) => c.av);
       if (avs.length) arr = avs;
     }
@@ -532,19 +560,20 @@
           <div class="mode-icon good">${ICO.map}</div>
           <div class="mode-body">
             <div class="mode-title">Перевод и Concept Maps</div>
-            <div class="mode-desc">Интерактивные карты Text I–V + перевод фраз</div>
+            <div class="mode-desc">Интерактивные карты Unit II–III (L6–L12) + перевод фраз</div>
           </div>
           <div class="mode-right">${d.conceptMaps.length} карт ${ICO.chev}</div>
         </button>`;
     } else if (state.subject === 'komkor') {
+      const nBlocks = (d.cliches || []).length;
       specialModesHtml = `
         <button type="button" class="mode-row" data-mode="komkor_cliches">
           <div class="mode-icon accent">${ICO.mail}</div>
           <div class="mode-body">
             <div class="mode-title">Конструктор клише</div>
-            <div class="mode-desc">6 блоков делового письма + квиз ситуаций</div>
+            <div class="mode-desc">${nBlocks} блоков делового письма + квиз ситуаций</div>
           </div>
-          <div class="mode-right">6 блоков ${ICO.chev}</div>
+          <div class="mode-right">${nBlocks} блоков ${ICO.chev}</div>
         </button>`;
     }
     // Note: Home Reading intentionally has NO retelling plan per user request!
@@ -570,7 +599,7 @@
         <div class="mode-icon accent">${ICO.wand}</div>
         <div class="mode-body">
           <div class="mode-title">Конструктор предложений ${hasAiKey() ? '<span class="ai-pill" style="padding:1px 7px;font-size:10.5px;margin-left:4px">✨ ИИ</span>' : ''}</div>
-          <div class="mode-desc">~${builderEst.toLocaleString('ru-RU')}+ фраз офлайн до ${bInfo ? esc(bInfo.cur.label) : 'текущего урока'} · плитки, ввод${hasAiKey() ? ' + ИИ' : ' (+ опция ИИ)'}</div>
+          <div class="mode-desc">~${builderEst.toLocaleString('ru-RU')}+ фраз офлайн ${bInfo ? 'до ' + esc(bInfo.cur.label) : 'по конструкциям и лексике'} · плитки, ввод${hasAiKey() ? ' + ИИ' : ' (+ опция ИИ)'}</div>
         </div>
         <div class="mode-right">${builderTopics.length} тем ${ICO.chev}</div>
       </button>
@@ -580,6 +609,16 @@
     const allowIds = allowedUnits();
     const isCurPreset = selU.length === curBoundIds.length && curBoundIds.every((id) => selU.includes(id));
     const isAllPassedPreset = selU.length === allowIds.length && allowIds.every((id) => selU.includes(id));
+
+    const isEconU3 = state.subject === 'econ' && selU.length === 2 && selU.includes('l11') && selU.includes('l12');
+    const isEconU2 = state.subject === 'econ' && selU.length === 5 && ['l6','l7','l8','l9','l10'].every((id) => selU.includes(id));
+
+    const kkNewIds = ['u3b', 'u4q', 'lb3', 'lb4'];
+    const kkBookIds = ['u12', 'u3', 'l14', 'u4', 'u3b', 'u4q'];
+    const kkLobIds = ['lbi', 'lb1', 'lb2', 'lb3', 'lb4'];
+    const isKkNew = state.subject === 'komkor' && selU.length === kkNewIds.length && kkNewIds.every((id) => selU.includes(id));
+    const isKkBook = state.subject === 'komkor' && selU.length === kkBookIds.length && kkBookIds.every((id) => selU.includes(id));
+    const isKkLob = state.subject === 'komkor' && selU.length === kkLobIds.length && kkLobIds.every((id) => selU.includes(id));
 
     root.innerHTML = `
       ${boundaryHtml}
@@ -598,9 +637,23 @@
           <button type="button" class="pill${isCurPreset ? ' active' : ''}" id="presetCurBtn">Только ${esc(bInfo.cur.label)}</button>
           <button type="button" class="pill${isAllPassedPreset ? ' active' : ''}" id="presetPassedBtn">Всё пройденное</button>
         </div>` : ''}
+        ${state.subject === 'econ' ? `
+        <div class="chip-row">
+          <button type="button" class="pill${isEconU3 ? ' active' : ''}" id="presetEconU3">Unit 3 (L11–12)</button>
+          <button type="button" class="pill${isEconU2 ? ' active' : ''}" id="presetEconU2">Unit 2 (L6–10)</button>
+          <button type="button" class="pill${isAllPassedPreset ? ' active' : ''}" id="presetEconAll">Все (L1–12)</button>
+        </div>` : ''}
+        ${state.subject === 'komkor' ? `
+        <div class="chip-row">
+          <button type="button" class="pill${isKkNew ? ' active' : ''}" id="presetKkNew">Новое (U3–4 + LoB 3–4)</button>
+          <button type="button" class="pill${isKkBook ? ' active' : ''}" id="presetKkBook">Учебник</button>
+          <button type="button" class="pill${isKkLob ? ' active' : ''}" id="presetKkLob">LoB 1–4</button>
+          <button type="button" class="pill${isAllPassedPreset ? ' active' : ''}" id="presetKkAll">Все</button>
+        </div>` : ''}
         <div class="chip-row">
           ${state.subject === 'fr' ? `<button type="button" class="pill${state.frGreenOnly ? ' green-active' : ''}" id="greenToggle">Только зелёные</button>` : ''}
           ${state.subject === 'en' ? `<button type="button" class="pill${state.enAvOnly ? ' green-active' : ''}" id="enAvToggle">Только AV</button>` : ''}
+          ${state.subject === 'econ' ? `<button type="button" class="pill${state.econAvOnly ? ' green-active' : ''}" id="econAvToggle">Только AV</button>` : ''}
           <button type="button" class="pill" id="dirToggle">${state.dir === 'ru' ? 'RU → ' + d.langLabel : state.dir === 'foreign' ? d.langLabel + ' → RU' : 'Вперемешку'}</button>
           ${mistakes.length ? `<button type="button" class="pill bad" id="mistakesBtn">Ошибки · ${mistakes.length}</button>` : ''}
         </div>
@@ -710,6 +763,54 @@
     const eat = $('#enAvToggle');
     if (eat) eat.onclick = () => {
       state.enAvOnly = !state.enAvOnly;
+      saveState();
+      renderLearnTab(root);
+    };
+    const ecat = $('#econAvToggle');
+    if (ecat) ecat.onclick = () => {
+      state.econAvOnly = !state.econAvOnly;
+      saveState();
+      renderLearnTab(root);
+    };
+    const pe3 = $('#presetEconU3');
+    if (pe3) pe3.onclick = () => {
+      state.selectedUnits.econ = ['l11', 'l12'];
+      saveState();
+      renderLearnTab(root);
+    };
+    const pe2 = $('#presetEconU2');
+    if (pe2) pe2.onclick = () => {
+      state.selectedUnits.econ = ['l6', 'l7', 'l8', 'l9', 'l10'];
+      saveState();
+      renderLearnTab(root);
+    };
+    const pea = $('#presetEconAll');
+    if (pea) pea.onclick = () => {
+      state.selectedUnits.econ = allowedUnits('econ');
+      saveState();
+      renderLearnTab(root);
+    };
+    const pkn = $('#presetKkNew');
+    if (pkn) pkn.onclick = () => {
+      state.selectedUnits.komkor = kkNewIds.slice();
+      saveState();
+      renderLearnTab(root);
+    };
+    const pkb = $('#presetKkBook');
+    if (pkb) pkb.onclick = () => {
+      state.selectedUnits.komkor = kkBookIds.slice();
+      saveState();
+      renderLearnTab(root);
+    };
+    const pkl = $('#presetKkLob');
+    if (pkl) pkl.onclick = () => {
+      state.selectedUnits.komkor = kkLobIds.slice();
+      saveState();
+      renderLearnTab(root);
+    };
+    const pka = $('#presetKkAll');
+    if (pka) pka.onclick = () => {
+      state.selectedUnits.komkor = allowedUnits('komkor');
       saveState();
       renderLearnTab(root);
     };
@@ -896,6 +997,7 @@
           if (!state.cheatShowFuture && !allowSet.has(c.unit)) return false;
           if (state.subject === 'fr' && state.frGreenOnly && !c.green) return false;
           if (state.subject === 'en' && state.enAvOnly && !c.av) return false;
+          if (state.subject === 'econ' && state.econAvOnly && !c.av) return false;
           return c.term.toLowerCase().includes(q) || c.ru.toLowerCase().includes(q) || (c.coll && c.coll.toLowerCase().includes(q));
         });
       }
@@ -909,6 +1011,7 @@
           <div class="row-gap" style="gap:6px">
             ${state.subject === 'fr' ? `<button type="button" class="pill${state.frGreenOnly ? ' green-active' : ''}" id="cheatGreen">Только зелёные</button>` : ''}
             ${state.subject === 'en' ? `<button type="button" class="pill${state.enAvOnly ? ' green-active' : ''}" id="cheatEnAv">Только AV</button>` : ''}
+            ${state.subject === 'econ' ? `<button type="button" class="pill${state.econAvOnly ? ' green-active' : ''}" id="cheatEconAv">Только AV</button>` : ''}
             ${d.hasProgramBoundary ? `<button type="button" class="pill${state.cheatShowFuture ? ' warn' : ''}" id="cheatFutureToggle">${state.cheatShowFuture ? '🔒 С будущими' : 'Только пройденное'}</button>` : ''}
           </div>
         </div>
@@ -1017,7 +1120,7 @@
         `).join('')}
       `;
     } else if (state.cheatSub === 'maps' && state.subject === 'econ') {
-      content = `<div class="card"><p class="muted small" style="margin:0 0 10px">Нажми, чтобы открыть интерактивные карты со скрытием веток и тренажёром перевода.</p><button type="button" class="btn btn-primary btn-block" id="openMapsBtn">Открыть Concept Maps (Text I–V)</button></div>`;
+      content = `<div class="card"><p class="muted small" style="margin:0 0 10px">Нажми, чтобы открыть интерактивные карты (L6–L12) со скрытием веток и тренажёром перевода.</p><button type="button" class="btn btn-primary btn-block" id="openMapsBtn">Открыть Concept Maps (${d.conceptMaps.length} карт)</button></div>`;
     } else if (state.cheatSub === 'cliches' && state.subject === 'komkor') {
       content = d.cliches.map((st) => `
         <details class="accordion" open>
@@ -1067,6 +1170,8 @@
     if (cg) cg.onclick = () => { state.frGreenOnly = !state.frGreenOnly; saveState(); renderCheatTab(root); };
     const cea = $('#cheatEnAv');
     if (cea) cea.onclick = () => { state.enAvOnly = !state.enAvOnly; saveState(); renderCheatTab(root); };
+    const ceca = $('#cheatEconAv');
+    if (ceca) ceca.onclick = () => { state.econAvOnly = !state.econAvOnly; saveState(); renderCheatTab(root); };
     const cft = $('#cheatFutureToggle');
     if (cft) cft.onclick = () => { state.cheatShowFuture = !state.cheatShowFuture; saveState(); renderCheatTab(root); };
 
@@ -2652,11 +2757,19 @@
   // SPECIAL MODULE (ECON): INTERACTIVE CONCEPT MAPS & TRANSLATION TRAINER
   // ============================================================================
   function startEconMapsSession() {
+    const econ = window.STUDY_DATA.econ;
+    const maps = econ.conceptMaps || [];
+    const act = new Set(activeUnits('econ'));
+    let defIdx = maps.length - 1;
+    // Pick latest Concept Map matching active selected units (e.g. L12 when Unit 3 is active)
+    for (let k = maps.length - 1; k >= 0; k--) {
+      if (act.has(maps[k].unit)) { defIdx = k; break; }
+    }
     openSession({
       type: 'econ_maps',
       title: 'Эконом. перевод',
       sub: 'maps', // 'maps' | 'translate'
-      mapIdx: 1,   // default Text II (L7)
+      mapIdx: Math.max(0, defIdx),
       hiddenBranches: {},
       trIdx: 0,
       trRevealed: false,
@@ -2667,7 +2780,9 @@
   function renderEconMapsSession(ov) {
     const econ = window.STUDY_DATA.econ;
     const maps = econ.conceptMaps;
-    const trs = econ.translations;
+    const actSet = new Set(activeUnits('econ'));
+    const trMatched = econ.translations.filter((t) => actSet.has(t.unit));
+    const trs = trMatched.length ? trMatched : econ.translations;
 
     let body = '';
     if (session.sub === 'maps') {
@@ -2741,8 +2856,8 @@
     ov.innerHTML = `<div class="session-inner">
       ${sessionHeaderHtml('Перевод и Concept Maps', '')}
       <div class="seg" id="econSeg">
-        <button type="button" class="${session.sub === 'maps' ? 'active' : ''}" data-es="maps">Concept Maps (Text I–V)</button>
-        <button type="button" class="${session.sub === 'translate' ? 'active' : ''}" data-es="translate">Тренажёр перевода</button>
+        <button type="button" class="${session.sub === 'maps' ? 'active' : ''}" data-es="maps">Concept Maps (${maps.length})</button>
+        <button type="button" class="${session.sub === 'translate' ? 'active' : ''}" data-es="translate">Тренажёр перевода (${trs.length})</button>
       </div>
       ${body}
     </div>`;
@@ -2976,7 +3091,7 @@
     const pl = passedLessonFor(subj);
     const topics = window.BuilderEngine ? window.BuilderEngine.getTopics(subj, pl) : [];
     if (!topics.length) {
-      showToast('Конструктор доступен для Французского и General EN');
+      showToast('Конструктор доступен для Французского, General EN и Эконом. перевода');
       return;
     }
     const topicId = opts.topicId || '';
@@ -3132,7 +3247,7 @@
         <div class="card" style="text-align:center;padding:24px 18px">
           <div class="score-big">${pct}%</div>
           <div class="muted" style="margin-top:4px">${s.ok} из ${s.queue.length} собрано верно</div>
-          <div class="small muted" style="margin-top:8px">Граница программы: ${s.subject === 'fr' ? (pl === 0 ? 'A1' : 'A2 L' + pl) : 'Unit ' + pl}</div>
+          <div class="small muted" style="margin-top:8px">${s.subject === 'fr' ? 'Граница программы: ' + (pl === 0 ? 'A1' : 'A2 L' + pl) : s.subject === 'en' ? 'Граница программы: Unit ' + pl : 'Эконом. перевод · Unit III (L11–L12)'}</div>
         </div>
         ${s.miss.length ? `
           <div class="card">
