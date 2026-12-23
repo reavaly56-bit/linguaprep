@@ -3,7 +3,7 @@
   'use strict';
 
   const STORAGE_KEY = 'linguaprep_state_v1';
-  const DATA_VER = 6; // v1.5.0: Full Econ (L1–L14 + AV L12–13 + Revision/WLB) + Komkor LoB U5 + EN U1 fix
+  const DATA_VER = 7; // v1.6.0: + Komkor Book Unit IV Part II (стр. 97–105: Letters 1–4, правила, Ex. 1–5)
   const SUBJECT_ORDER = ['fr', 'en', 'econ', 'komkor', 'hr'];
   const FR_ACCENTS = ['é', 'è', 'ê', 'ë', 'à', 'â', 'ç', 'ù', 'û', 'ô', 'î', 'ï', 'œ', "'"];
 
@@ -128,6 +128,14 @@
         const kkSel = Array.isArray(merged.selectedUnits.komkor) ? merged.selectedUnits.komkor.slice() : [];
         if (!kkSel.includes('lb5')) {
           kkSel.push('lb5');
+          merged.selectedUnits.komkor = kkSel;
+        }
+      }
+      if (prevVer < 7) {
+        // v1.6.0: Include Book Unit IV Part II (стр. 97–105) in Komkor!
+        const kkSel = Array.isArray(merged.selectedUnits.komkor) ? merged.selectedUnits.komkor.slice() : [];
+        if (!kkSel.includes('u4p2')) {
+          kkSel.push('u4p2');
           merged.selectedUnits.komkor = kkSel;
         }
       }
@@ -631,9 +639,11 @@
     const isEconU2 = state.subject === 'econ' && selU.length === econU2Ids.length && econU2Ids.every((id) => selU.includes(id));
     const isEconU1 = state.subject === 'econ' && selU.length === econU1Ids.length && econU1Ids.every((id) => selU.includes(id));
 
-    const kkNewIds = ['u3b', 'u4q', 'lb3', 'lb4', 'lb5'];
-    const kkBookIds = ['u12', 'u3', 'l14', 'u4', 'u3b', 'u4q'];
+    const kkP97Ids = ['u4p2'];
+    const kkNewIds = ['u3b', 'u4q', 'u4p2', 'lb3', 'lb4', 'lb5'];
+    const kkBookIds = ['u12', 'u3', 'l14', 'u4', 'u3b', 'u4q', 'u4p2'];
     const kkLobIds = ['lbi', 'lb1', 'lb2', 'lb3', 'lb4', 'lb5'];
+    const isKkP97 = state.subject === 'komkor' && selU.length === 1 && selU[0] === 'u4p2';
     const isKkNew = state.subject === 'komkor' && selU.length === kkNewIds.length && kkNewIds.every((id) => selU.includes(id));
     const isKkBook = state.subject === 'komkor' && selU.length === kkBookIds.length && kkBookIds.every((id) => selU.includes(id));
     const isKkLob = state.subject === 'komkor' && selU.length === kkLobIds.length && kkLobIds.every((id) => selU.includes(id));
@@ -665,8 +675,9 @@
         </div>` : ''}
         ${state.subject === 'komkor' ? `
         <div class="chip-row">
-          <button type="button" class="pill${isKkNew ? ' active' : ''}" id="presetKkNew">Новое (U3–4 + LoB 3–5)</button>
-          <button type="button" class="pill${isKkBook ? ' active' : ''}" id="presetKkBook">Учебник</button>
+          <button type="button" class="pill${isKkP97 ? ' active' : ''}" id="presetKkP97">с.97–105 (Новое)</button>
+          <button type="button" class="pill${isKkNew ? ' active' : ''}" id="presetKkNew">U3–4 + LoB 3–5</button>
+          <button type="button" class="pill${isKkBook ? ' active' : ''}" id="presetKkBook">Учебник (до с.105)</button>
           <button type="button" class="pill${isKkLob ? ' active' : ''}" id="presetKkLob">LoB 1–5</button>
           <button type="button" class="pill${isAllPassedPreset ? ' active' : ''}" id="presetKkAll">Все</button>
         </div>` : ''}
@@ -819,6 +830,12 @@
     const pea = $('#presetEconAll');
     if (pea) pea.onclick = () => {
       state.selectedUnits.econ = allowedUnits('econ');
+      saveState();
+      renderLearnTab(root);
+    };
+    const pkp97 = $('#presetKkP97');
+    if (pkp97) pkp97.onclick = () => {
+      state.selectedUnits.komkor = kkP97Ids.slice();
       saveState();
       renderLearnTab(root);
     };
