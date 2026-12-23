@@ -3,7 +3,7 @@
   'use strict';
 
   const STORAGE_KEY = 'linguaprep_state_v1';
-  const DATA_VER = 5; // v1.4.0: Econ Unit III (L11–L12) + Komkor Book U3–U4 & LoB U3–U4
+  const DATA_VER = 6; // v1.5.0: Full Econ (L1–L14 + AV L12–13 + Revision/WLB) + Komkor LoB U5 + EN U1 fix
   const SUBJECT_ORDER = ['fr', 'en', 'econ', 'komkor', 'hr'];
   const FR_ACCENTS = ['é', 'è', 'ê', 'ë', 'à', 'â', 'ç', 'ù', 'û', 'ô', 'î', 'ï', 'œ', "'"];
 
@@ -117,6 +117,18 @@
         const hasNewKk = ['u3b', 'u4q', 'lb3', 'lb4'].some((id) => kkSel.includes(id));
         if (!hasNewKk) {
           merged.selectedUnits.komkor = ['u3b', 'u4q', 'lb3', 'lb4'];
+        }
+      }
+      if (prevVer < 6) {
+        // v1.5.0: Select ALL Econ units (L1-L14 + AV L12-13 + Revision) for exam prep, and include LoB U5 in Komkor!
+        const econData = window.STUDY_DATA.econ;
+        if (econData && Array.isArray(econData.units)) {
+          merged.selectedUnits.econ = econData.units.map((u) => u.id);
+        }
+        const kkSel = Array.isArray(merged.selectedUnits.komkor) ? merged.selectedUnits.komkor.slice() : [];
+        if (!kkSel.includes('lb5')) {
+          kkSel.push('lb5');
+          merged.selectedUnits.komkor = kkSel;
         }
       }
       merged.dataVer = DATA_VER;
@@ -610,12 +622,18 @@
     const isCurPreset = selU.length === curBoundIds.length && curBoundIds.every((id) => selU.includes(id));
     const isAllPassedPreset = selU.length === allowIds.length && allowIds.every((id) => selU.includes(id));
 
-    const isEconU3 = state.subject === 'econ' && selU.length === 2 && selU.includes('l11') && selU.includes('l12');
-    const isEconU2 = state.subject === 'econ' && selU.length === 5 && ['l6','l7','l8','l9','l10'].every((id) => selU.includes(id));
+    const econNewIds = ['l13', 'l14', 'av12', 'rev'];
+    const econU3Ids = ['l11', 'l12', 'l13', 'l14', 'av12', 'rev'];
+    const econU2Ids = ['l6', 'l7', 'l8', 'l9', 'l10'];
+    const econU1Ids = ['l1', 'l2', 'l3', 'l4', 'l5'];
+    const isEconNew = state.subject === 'econ' && selU.length === econNewIds.length && econNewIds.every((id) => selU.includes(id));
+    const isEconU3 = state.subject === 'econ' && selU.length === econU3Ids.length && econU3Ids.every((id) => selU.includes(id));
+    const isEconU2 = state.subject === 'econ' && selU.length === econU2Ids.length && econU2Ids.every((id) => selU.includes(id));
+    const isEconU1 = state.subject === 'econ' && selU.length === econU1Ids.length && econU1Ids.every((id) => selU.includes(id));
 
-    const kkNewIds = ['u3b', 'u4q', 'lb3', 'lb4'];
+    const kkNewIds = ['u3b', 'u4q', 'lb3', 'lb4', 'lb5'];
     const kkBookIds = ['u12', 'u3', 'l14', 'u4', 'u3b', 'u4q'];
-    const kkLobIds = ['lbi', 'lb1', 'lb2', 'lb3', 'lb4'];
+    const kkLobIds = ['lbi', 'lb1', 'lb2', 'lb3', 'lb4', 'lb5'];
     const isKkNew = state.subject === 'komkor' && selU.length === kkNewIds.length && kkNewIds.every((id) => selU.includes(id));
     const isKkBook = state.subject === 'komkor' && selU.length === kkBookIds.length && kkBookIds.every((id) => selU.includes(id));
     const isKkLob = state.subject === 'komkor' && selU.length === kkLobIds.length && kkLobIds.every((id) => selU.includes(id));
@@ -639,15 +657,17 @@
         </div>` : ''}
         ${state.subject === 'econ' ? `
         <div class="chip-row">
-          <button type="button" class="pill${isEconU3 ? ' active' : ''}" id="presetEconU3">Unit 3 (L11–12)</button>
+          <button type="button" class="pill${isAllPassedPreset ? ' active' : ''}" id="presetEconAll">Все (L1–14 + Итог)</button>
+          <button type="button" class="pill${isEconNew ? ' active' : ''}" id="presetEconNew">Новое (L13–14 + Итог)</button>
+          <button type="button" class="pill${isEconU3 ? ' active' : ''}" id="presetEconU3">Unit 3 (L11–14)</button>
           <button type="button" class="pill${isEconU2 ? ' active' : ''}" id="presetEconU2">Unit 2 (L6–10)</button>
-          <button type="button" class="pill${isAllPassedPreset ? ' active' : ''}" id="presetEconAll">Все (L1–12)</button>
+          <button type="button" class="pill${isEconU1 ? ' active' : ''}" id="presetEconU1">Unit 1 (L1–5)</button>
         </div>` : ''}
         ${state.subject === 'komkor' ? `
         <div class="chip-row">
-          <button type="button" class="pill${isKkNew ? ' active' : ''}" id="presetKkNew">Новое (U3–4 + LoB 3–4)</button>
+          <button type="button" class="pill${isKkNew ? ' active' : ''}" id="presetKkNew">Новое (U3–4 + LoB 3–5)</button>
           <button type="button" class="pill${isKkBook ? ' active' : ''}" id="presetKkBook">Учебник</button>
-          <button type="button" class="pill${isKkLob ? ' active' : ''}" id="presetKkLob">LoB 1–4</button>
+          <button type="button" class="pill${isKkLob ? ' active' : ''}" id="presetKkLob">LoB 1–5</button>
           <button type="button" class="pill${isAllPassedPreset ? ' active' : ''}" id="presetKkAll">Все</button>
         </div>` : ''}
         <div class="chip-row">
@@ -772,15 +792,27 @@
       saveState();
       renderLearnTab(root);
     };
+    const pen = $('#presetEconNew');
+    if (pen) pen.onclick = () => {
+      state.selectedUnits.econ = econNewIds.slice();
+      saveState();
+      renderLearnTab(root);
+    };
     const pe3 = $('#presetEconU3');
     if (pe3) pe3.onclick = () => {
-      state.selectedUnits.econ = ['l11', 'l12'];
+      state.selectedUnits.econ = econU3Ids.slice();
       saveState();
       renderLearnTab(root);
     };
     const pe2 = $('#presetEconU2');
     if (pe2) pe2.onclick = () => {
-      state.selectedUnits.econ = ['l6', 'l7', 'l8', 'l9', 'l10'];
+      state.selectedUnits.econ = econU2Ids.slice();
+      saveState();
+      renderLearnTab(root);
+    };
+    const pe1 = $('#presetEconU1');
+    if (pe1) pe1.onclick = () => {
+      state.selectedUnits.econ = econU1Ids.slice();
       saveState();
       renderLearnTab(root);
     };

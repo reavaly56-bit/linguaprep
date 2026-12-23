@@ -2179,9 +2179,55 @@
   ];
 
   // ============================================================================
-  // ECONOMIC TRANSLATION GRAMMAR & COLLOCATION GENERATORS (Unit III: L11–L12)
+  // ECONOMIC TRANSLATION GRAMMAR & COLLOCATION GENERATORS (ALL Units I-III: L1-L14 + Revision)
   // ============================================================================
   const ECON_TOPICS = [
+    {
+      id: 'econ-u1-cycle',
+      minLesson: 0,
+      unit: 'l1',
+      est: 52,
+      label: 'Unit 1 (L1–5) · Цикл, lift, account for, be to, long-*',
+      title: 'Unit 1 (L1–5) · Деловой цикл, account for, lift, be to и бум ИИ',
+      explain: 'Уроки 1–5: lift tariffs (отменять) vs lift exports (повышать); account for (составлять/объяснять); if ... be to (если намерены); long-standing (давний) ≠ long-term (долгосрочный); insolvency vs bankruptcy.',
+      gen() {
+        const items = [
+          { en: 'The government lifted tariffs to lift exports and stave off a recession.', ru: 'Правительство отменило пошлины, чтобы повысить экспорт и предотвратить рецессию.', d: ['raised', 'out', 'erected'], kw: ['lift', 'stave off'] },
+          { en: 'Services account for over seventy percent of GDP in advanced economies.', ru: 'На сферу услуг приходится более 70% ВВП в развитых экономиках.', d: ['of', 'to', 'on'], kw: ['account for'] },
+          { en: 'If governments are to avert downturns, they must act before consumer sentiment slumps.', ru: 'Если правительства намерены предотвратить спады, они должны действовать до обвала потребительских настроений.', d: ['will', 'do', 'for'], kw: ['be to', 'avert'] },
+          { en: 'Utilities are bringing old power plants out of retirement to meet surging electrical demand.', ru: 'Энергетические компании вновь вводят в строй старые электростанции, чтобы удовлетворить резкий спрос на электроэнергию.', d: ['slumping', 'from', 'shutting'], kw: ['surging electrical demand'] },
+          { en: 'The economy went through a sharp boom-and-bust cycle before rebounding from its trough.', ru: 'Экономика пережила резкий цикл бума и спада, прежде чем восстановиться со дна цикла.', d: ['peak', 'on', 'into'], kw: ['boom-and-bust', 'trough'] },
+          { en: 'Top AI engineers command premium salaries amid a long-standing shortage of specialists.', ru: 'Ведущие инженеры по ИИ получают зарплаты выше рыночных на фоне давней нехватки специалистов.', d: ['long-term', 'long-running', 'lift'], kw: ['command premium salaries', 'long-standing'] },
+          { en: 'The central bank did raise interest rates to curb inflation and avert an economic bubble.', ru: 'Центральный банк действительно повысил процентные ставки, чтобы сдержать инфляцию и предотвратить экономический пузырь.', d: ['boost', 'lift', 'has'], kw: ['curb', 'economic bubble'] },
+          { en: 'Many German firms faced insolvency before formally filing for bankruptcy.', ru: 'Многие немецкие фирмы столкнулись с неплатёжеспособностью до официальной подачи на банкротство.', d: ['redundancy', 'for', 'resignation'], kw: ['insolvency', 'bankruptcy'] },
+        ];
+        const it = pick(items);
+        return { ru: it.ru, answer: it.en, distractors: it.d, keywords: it.kw };
+      },
+    },
+    {
+      id: 'econ-u2-labour',
+      minLesson: 0,
+      unit: 'l8',
+      est: 54,
+      label: 'Unit 2 (L6–10) · Рынок труда, offset, labour hoarding, ИИ-найм',
+      title: 'Unit 2 (L6–10) · Безработица, участие в рабочей силе, удержание и найм',
+      explain: 'Уроки 6–10: drop out of the job market; offset the decline; in the wake of; reluctant/hesitant to; bolster profit margins; trim headcounts; churn jobs; knock out top talent; size up skills.',
+      gen() {
+        const items = [
+          { en: 'Productivity growth has partly offset the shrinking pool of potential workers.', ru: 'Рост производительности труда частично компенсировал сокращение пула потенциальных работников.', d: ['insulate', 'churn', 'negate'], kw: ['offset'] },
+          { en: 'In the wake of the pandemic, employers were reluctant to hire and hesitant to fire.', ru: 'Вслед за пандемией работодатели неохотно нанимали новых сотрудников и не решались увольнять действующих.', d: ['wave', 'for', 'of'], kw: ['in the wake of', 'reluctant'] },
+          { en: 'As the job market softened, firms abandoned labour hoarding to bolster profit margins.', ru: 'По мере ослабления рынка труда компании отказались от удержания персонала ради укрепления рентабельности.', d: ['trim', 'curb', 'from'], kw: ['labour hoarding', 'bolster profit margins'] },
+          { en: 'Incumbent companies disrupted by AI are trimming headcounts amid economic uncertainty.', ru: 'Устоявшиеся игроки рынка, меняющиеся под влиянием ИИ, сокращают штат в условиях неопределённости.', d: ['churning', 'boosting', 'for'], kw: ['trim headcounts', 'incumbent'] },
+          { en: 'AI is likely to churn jobs rather than simply replace workers across the economy.', ru: 'ИИ, вероятно, будет перераспределять рабочие места, а не просто замещать работников в экономике.', d: ['trim', 'then', 'shed'], kw: ['churn jobs'] },
+          { en: 'Flawed screening algorithms risk knocking out top talent before managers can size up their skills.', ru: 'Несовершенные алгоритмы отбора рискуют отсеять лучших кандидатов до того, как менеджеры оценят их навыки.', d: ['down', 'off', 'undercut'], kw: ['knock out', 'size up'] },
+          { en: 'Unstructured interviews rely on gut instinct and often undercut earlier candidate data.', ru: 'Неструктурированные собеседования опираются на интуицию и часто подрывают ценность ранее собранных данных.', d: ['offset', 'dash', 'in'], kw: ['gut instinct', 'undercut'] },
+          { en: 'Aging demographics account for a substantial proportion of the drop in labour force participation.', ru: 'Старение населения объясняет значительную часть падения участия в рабочей силе.', d: ['of', 'to', 'against'], kw: ['account for', 'participation'] },
+        ];
+        const it = pick(items);
+        return { ru: it.ru, answer: it.en, distractors: it.d, keywords: it.kw };
+      },
+    },
     {
       id: 'econ-l11-prod',
       minLesson: 0,
@@ -2327,6 +2373,58 @@
           distractors: v.d,
           keywords: v.kw,
         };
+      },
+    },
+    {
+      id: 'econ-l13-salaries',
+      minLesson: 0,
+      unit: 'l13',
+      est: 58,
+      label: 'L13 · ИИ и зарплаты, Benchmarking, Confusing Words',
+      title: 'L13 · Установление зарплат, flight risk, merit increases и Confusing Words',
+      explain: 'Урок 13: benchmark AGAINST prevailing market rates; pose a flight risk; tie pay TO performance; factor AI proficiency INTO decisions; negate savings; proxies FOR productivity; firing vs redundancy vs resignation vs retirement.',
+      gen() {
+        const items = [
+          { en: 'Employers increasingly rely on AI salary benchmarking to set pay levels based on market data.', ru: 'Работодатели всё чаще опираются на ИИ-бенчмаркинг зарплат для установления окладов на основе рыночных данных.', d: ['put', 'for', 'by'], kw: ['salary benchmarking', 'set pay levels'] },
+          { en: 'Salaries are benchmarked against prevailing market rates to ensure pay equity across comparable positions.', ru: 'Зарплаты сопоставляются с действующими рыночными ставками для обеспечения справедливости оплаты на сопоставимых должностях.', d: ['for', 'from', 'posts'], kw: ['benchmarked against', 'pay equity'] },
+          { en: 'Companies try to retain high-performing employees who pose a high flight risk.', ru: 'Компании стремятся удержать результативных сотрудников, представляющих высокий риск ухода.', d: ['make', 'take', 'vocation'], kw: ['flight risk', 'retain'] },
+          { en: 'High staff turnover and onboarding costs can quickly negate salary savings.', ru: 'Высокая текучесть кадров и затраты на адаптацию могут быстро свести на нет экономию на зарплатах.', d: ['dash', 'curb', 'offset'], kw: ['negate savings', 'salary savings'] },
+          { en: 'Firms are awarding larger merit increases to workers who demonstrate AI savvy.', ru: 'Компании назначают более крупные прибавки за результаты работникам, хорошо владеющим ИИ.', d: ['cost-of-living', 'for', 'intangible'], kw: ['merit increase', 'savvy'] },
+          { en: 'Managers increasingly factor AI proficiency into compensation decisions and tie pay to performance.', ru: 'Руководители всё чаще учитывают владение ИИ при решениях об оплате и увязывают зарплату с результатами.', d: ['with', 'on', 'for'], kw: ['tie pay to performance', 'compensation'] },
+          { en: 'Unable to measure intangible contributions, managers use billable hours as proxies for productivity.', ru: 'Не имея возможности измерить нематериальный вклад, менеджеры используют оплачиваемые часы как косвенный показатель производительности.', d: ['of', 'to', 'rationale'], kw: ['intangible', 'billable hours', 'proxies for productivity'] },
+          { en: 'Software combs job boards to pinpoint competitors salary ranges from public job listings.', ru: 'Программы тщательно изучают сайты вакансий, чтобы точно определить диапазоны зарплат конкурентов по объявлениям.', d: ['dash', 'brace', 'pick'], kw: ['comb job boards', 'pinpoint', 'job listings'] },
+          { en: 'The company announced five hundred redundancies, while her repeated lateness led to firing.', ru: 'Компания объявила о пятистах сокращениях, тогда как её постоянные опоздания привели к увольнению.', d: ['resignations', 'retirements', 'works'], kw: ['redundancies', 'firing'] },
+          { en: 'He applied for a senior post at the OECD after handing in his resignation.', ru: 'Он подал заявку на руководящую должность в ОЭСР после того, как подал заявление об уходе по собственному желанию.', d: ['vocation', 'firing', 'retirement'], kw: ['post', 'resignation'] },
+        ];
+        const it = pick(items);
+        return { ru: it.ru, answer: it.en, distractors: it.d, keywords: it.kw };
+      },
+    },
+    {
+      id: 'econ-l14-wfh',
+      minLesson: 0,
+      unit: 'l14',
+      est: 62,
+      label: 'L14 + Итог · Удалёнка, Adverbial Participle, Revision, WLB',
+      title: 'L14 & Revision · Attribute to, гибрид, Adverbial Participle Clauses, With/While/Once, WLB',
+      explain: 'Урок 14 + Итог: attribute A TO B; bulk OF; Faced with / Equipped with / Concerned about / Deprived of; With + Noun + V-ing/V3; Work-Life Balance (outrank salary, rank AS a top priority, seismic shift).',
+      gen() {
+        const items = [
+          { en: 'Economists attribute the sustained boom in labour productivity to the rise of remote work.', ru: 'Экономисты объясняют устойчивый бум производительности труда распространением удалённой работы.', d: ['with', 'from', 'by'], kw: ['attribute', 'remote work'] },
+          { en: 'A hybrid work schedule lets employees save time on commuting and reduce office time wasting.', ru: 'Гибридный график работы позволяет сотрудникам экономить время на дороге и снижать потери времени в офисе.', d: ['for', 'at', 'by'], kw: ['hybrid work', 'commuting', 'office time wasting'] },
+          { en: 'Employees do the bulk of their work remotely while using office days to increase collaboration and mentorship.', ru: 'Сотрудники выполняют основную часть работы удалённо, а офисные дни используют для сотрудничества и наставничества.', d: ['pool', 'bulk', 'for'], kw: ['the bulk of', 'collaboration', 'mentorship'] },
+          { en: 'Moving away from work-from-home policies can generate staff turnover and disruption.', ru: 'Отказ от политики удалённой работы может вызвать текучесть кадров и нарушение рабочих процессов.', d: ['out', 'off', 'counterintuitive'], kw: ['work-from-home policies', 'generate', 'disruption'] },
+          { en: 'Faced with rising labour costs, employers are increasingly relying on AI salary benchmarking.', ru: 'Сталкиваясь с ростом затрат на рабочую силу, работодатели всё чаще опираются на ИИ-бенчмаркинг зарплат.', d: ['Facing', 'for', 'by'], kw: ['Faced with', 'salary benchmarking'] },
+          { en: 'Equipped with advanced AI skills, employees are more likely to secure generous pay packages.', ru: 'Сотрудники, обладающие продвинутыми навыками работы с ИИ, с большей вероятностью получат щедрые компенсационные пакеты.', d: ['by', 'for', 'Equipping'], kw: ['Equipped with', 'pay package'] },
+          { en: 'Concerned about limited returns on AI investment, companies are looking for alternative ways to cut costs.', ru: 'Обеспокоенные ограниченной отдачей от инвестиций в ИИ, компании ищут альтернативные пути снижения издержек.', d: ['for', 'of', 'Concerning'], kw: ['Concerned about'] },
+          { en: 'Deprived of sufficient autonomy, workers are demanding greater input into workplace decisions.', ru: 'Лишённые достаточной самостоятельности, работники требуют более широкого участия в решениях на рабочем месте.', d: ['from', 'with', 'Depriving'], kw: ['Deprived of', 'worker input'] },
+          { en: 'With nominal pay rising faster than labour productivity, companies struggle to bolster profit margins.', ru: 'Поскольку номинальная зарплата растёт быстрее производительности труда, компаниям трудно укреплять рентабельность.', d: ['By', 'For', 'then'], kw: ['nominal pay', 'bolster profit margins'] },
+          { en: 'Work-life balance now outranks salary as workers rank flexibility as a top priority.', ru: 'Баланс работы и личной жизни теперь важнее зарплаты, поскольку работники относят гибкость к главным приоритетам.', d: ['like', 'for', 'into'], kw: ['outrank salary', 'rank as a top priority'] },
+          { en: 'It remains to be seen whether salary savings will offset the additional costs of flexible work policies.', ru: 'Пока неясно, компенсирует ли экономия на зарплатах дополнительные расходы на внедрение гибких форматов работы.', d: ['if', 'negate', 'for'], kw: ['It remains to be seen', 'offset', 'flexible work policies'] },
+          { en: 'Once companies equip employees with the necessary skills, they may set the pace in their industries.', ru: 'Как только компании обеспечат сотрудников необходимыми навыками, они смогут задавать темп в своих отраслях.', d: ['by', 'for', 'lead'], kw: ['equip with', 'set the pace'] },
+        ];
+        const it = pick(items);
+        return { ru: it.ru, answer: it.en, distractors: it.d, keywords: it.kw };
       },
     },
   ];
@@ -2573,8 +2671,8 @@
         `Используй только лексику и грамматику пройденных уроков.`;
     }
     if (subject === 'econ') {
-      return `Предмет: Экономический перевод (МГИМО, EN↔RU). Актуальный юнит: Unit III (Уроки 11–12: производительность труда, формула ВВП/часы, ИИ и производительность труда). ` +
-        `Используй академический экономический стиль The Economist и активную лексику уроков 11–12.`;
+      return `Предмет: Экономический перевод (МГИМО, EN↔RU). Полная программа к зачёту: Units I–III (Уроки 1–14: деловой цикл, безработица и рынок труда, производительность труда, ИИ и зарплаты, удалённая работа, официальный список AV L12–13, Work-Life Balance, Revision 10.12 и правило Adverbial Participle Clause). ` +
+        `Используй академический экономический стиль The Economist и активную лексику курса.`;
     }
     const forbiddenEn = [];
     if (passedLesson < 2) forbiddenEn.push('Participle clauses');
